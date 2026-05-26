@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go mod:*)",
+      "Bash(go build:*)",
+      "Bash(/tmp/dburl_debug.go:*)",
+      "Bash(go run:*)",
+      "Bash(go doc *)",
+      "Bash(go test *)",
+      "Bash(go run:*)",      
+      "Bash(go vet *)",
+      "Bash(gofmt *)",
+      "Bash(go get:*)",      
+      "Bash(cat > *)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(grep *)",
+      "Bash(wc *)",
+      "Bash(bash build.sh)",
+      "Bash(cmd.exe /c build.bat)",
+      "Bash(cmd.exe /c \"build.bat 2>&1\")",
+      "Bash(xargs wc:*)",
+      "Bash(git check-ignore *)"
+    ]
+  }
+}

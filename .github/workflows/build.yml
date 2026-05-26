@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version string to bake into the binary (e.g. v1.0.0)"
+        required: false
+        default: "dev"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+
+      - name: Install go-winres
+        run: go install github.com/tc-hib/go-winres@latest
+
+      - name: Regenerate icon
+        run: go run ./winres/genicon
+
+      - name: Generate Windows resources
+        run: go-winres make --in winres/winres.json --out cmd/login2ntfy/rsrc
+
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+          GOOS: windows
+          GOARCH: amd64
+        shell: pwsh
+        run: |
+          $ver = '${{ github.event.inputs.version }}'
+          go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$ver" -o login2ntfy.exe ./cmd/login2ntfy
+
+      - name: Verify binary
+        shell: pwsh
+        run: |
+          if (-not (Test-Path login2ntfy.exe)) { throw "binary missing" }
+          Get-Item login2ntfy.exe | Select-Object Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: login2ntfy
+          path: login2ntfy.exe
+          if-no-files-found: error
